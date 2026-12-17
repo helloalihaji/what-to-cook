@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fafaf6">
+  <title>چی بپزیم؟</title>
+  <style>/*STYLES*/</style>
+</head>
+<body>
+  <main>
+    <header><div class="brand"><!--POT--><h1>چی بپزیم؟</h1></div>
+    <p>هر غذا برای ۲ نفر</p></header>
+    <div id="meals"></div>
+    <footer hidden>
+      <button id="show" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2.3 10a2 2 0 0 1-2 1.5H7.3a2 2 0 0 1-2-1.5L3 9ZM2 9h20M6 9l4-6m8 6-4-6M10 13v4m4-4v4"/></svg>
+        لیست خرید <span id="count" aria-live="polite"></span>
+      </button>
+    </footer>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="sheet">
+      <div class="top"><h2 id="title">لیست خرید</h2>
+      <button id="close" aria-label="بستن" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <ul id="groceries"></ul>
+    </div>
+  </dialog>
+  <script>/*APP*/</script>
+</body>
+</html>
