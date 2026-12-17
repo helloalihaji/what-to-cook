@@ -93,16 +93,11 @@ p {
   color: var(--green);
 }
 .pantry-label,
-.pantry-end {
+.pantry-end,
+.pantry-top-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.chev {
-  transition: transform 0.18s ease;
-}
-#pantry-toggle[aria-expanded="true"] .chev {
-  transform: rotate(180deg);
 }
 #have-count {
   background: #e9f1df;
@@ -112,29 +107,140 @@ p {
   padding: 2px 9px;
   border-radius: 999px;
 }
-#pantry-panel {
-  border-top: 1px solid var(--line);
-  padding: 12px 14px 14px;
-}
-.pantry-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  font-size: 12.5px;
-  color: #676d60;
-  line-height: 1.6;
-}
 #clear-have,
 #clear-bar {
   background: transparent;
   color: #8a4b2c;
   font-size: 12.5px;
   font-weight: 650;
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: 8px;
   white-space: nowrap;
+}
+#pantry-dialog {
+  width: min(100%, 560px);
+  max-height: 88dvh;
+  margin: auto auto 0;
+  border-radius: 22px 22px 0 0;
+  overflow: hidden;
+}
+#pantry-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: sheet-up 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pantry-dialog[open] {
+    animation: none;
+  }
+}
+.pantry-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  min-height: 0;
+}
+.pantry-sticky {
+  flex: none;
+  background: #fff;
+  padding: 10px 20px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d8dbd0;
+  margin: 0 auto 8px;
+}
+.pantry-sticky .top {
+  position: static;
+  border: 0;
+  padding: 2px 0 10px;
+}
+#pantry-close {
+  background: #f3f4ee;
+  color: #435238;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+#pantry-close svg {
+  width: 20px;
+  height: 20px;
+}
+#pantry-feedback {
+  border-radius: 13px;
+  padding: 10px 12px;
+  background: #f6f7f1;
+  border: 1px solid #e6e8dd;
+  font-size: 13px;
+  color: #5b6352;
+  line-height: 1.6;
+}
+#pantry-feedback.has-ready {
+  background: #edf4e3;
+  border-color: #d2e2be;
+  color: #2f4719;
+}
+.fb-head {
+  font-weight: 750;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fb-meals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.fb-pill {
+  background: #fff;
+  color: #2f4719;
+  border: 1px solid #c8dbb0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.fb-sub {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #636b59;
+}
+.pantry-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 20px 16px;
+  overscroll-behavior: contain;
+}
+.pantry-foot {
+  flex: none;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+}
+#apply-pantry {
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--green);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
 }
 .chip-group + .chip-group {
   margin-top: 11px;
@@ -401,25 +507,18 @@ li:last-child {
   <main>
     <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#516637"><path d="M8 31h48v12q0 14-14 14H22Q8 57 8 43z"/><rect x="1" y="33" width="62" height="6" rx="3"/><path d="M6 27q0-4 6-5l37-8q6-1 7 4z"/><rect transform="rotate(-12 29 15)" x="21" y="11" width="14" height="6" rx="3"/></g><path d="M29 10Q33 0 46 2q-7 11-17 8" fill="#dc863e"/><path d="M28 10Q18 11 16 3q10 0 12 7" fill="#879954"/></svg><h1>چی بپزیم؟</h1></div>
     <p>هر غذا برای ۲ نفر</p></header>
-    <section id="pantry" aria-label="فیلتر بر اساس مواد موجود">
-      <button id="pantry-toggle" type="button" aria-expanded="false" aria-controls="pantry-panel">
+    <div id="pantry">
+      <button id="pantry-toggle" type="button" aria-haspopup="dialog" aria-controls="pantry-dialog">
         <span class="pantry-label">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
           با مواد توی خونه چی بپزم؟
         </span>
         <span class="pantry-end">
           <span id="have-count" hidden></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </span>
       </button>
-      <div id="pantry-panel" hidden>
-        <div class="pantry-head">
-          <span>مواد اصلی موجود را انتخاب کنید (نمک، ادویه، روغن و پیاز فرض شده دارید)</span>
-          <button id="clear-have" type="button" hidden>پاک کردن</button>
-        </div>
-        <div id="chips"></div>
-      </div>
-    </section>
+    </div>
     <div id="filter-bar" hidden>
       <span id="filter-summary" aria-live="polite"></span>
       <div class="filter-actions">
@@ -436,11 +535,32 @@ li:last-child {
       </button>
     </footer>
   </main>
-  <dialog aria-labelledby="title">
+  <dialog id="groceries-dialog" aria-labelledby="title">
     <div class="sheet">
       <div class="top"><h2 id="title">لیست خرید</h2>
       <button id="close" aria-label="بستن" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <ul id="groceries"></ul>
+    </div>
+  </dialog>
+  <dialog id="pantry-dialog" aria-labelledby="pantry-title">
+    <div class="pantry-sheet">
+      <div class="pantry-sticky">
+        <div class="handle" aria-hidden="true"></div>
+        <div class="top">
+          <h2 id="pantry-title">مواد توی خونه</h2>
+          <div class="pantry-top-actions">
+            <button id="clear-have" type="button" hidden>پاک کردن</button>
+            <button id="pantry-close" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+        </div>
+        <div id="pantry-feedback" aria-live="polite"></div>
+      </div>
+      <div class="pantry-body">
+        <div id="chips"></div>
+      </div>
+      <div class="pantry-foot">
+        <button id="apply-pantry" type="button">بستن</button>
+      </div>
     </div>
   </dialog>
   <script>// Raw quantities per meal for two adults. Chicken includes mashed potatoes.
@@ -907,10 +1027,12 @@ function amount({ quantity, unit }) {
 }
 const list = document.querySelector("#meals");
 const footer = document.querySelector("footer");
-const dialog = document.querySelector("dialog");
+const dialog = document.querySelector("#groceries-dialog");
+const pantryDialog = document.querySelector("#pantry-dialog");
 const output = document.querySelector("#groceries");
 const pantryToggle = document.querySelector("#pantry-toggle");
-const pantryPanel = document.querySelector("#pantry-panel");
+const pantryFeedback = document.querySelector("#pantry-feedback");
+const applyPantry = document.querySelector("#apply-pantry");
 const chipsRoot = document.querySelector("#chips");
 const haveCount = document.querySelector("#have-count");
 const clearHave = document.querySelector("#clear-have");
@@ -1014,9 +1136,82 @@ for (const [groupTitle, ids] of mainIngredientGroups) {
 function resetFilter() {
   have.clear();
   readyOnly = false;
-  for (const btn of chipButtons.values()) btn.setAttribute("aria-pressed", "false");
+  for (const btn of chipButtons.values()) {
+    btn.setAttribute("aria-pressed", "false");
+  }
   saveHave();
   renderMeals();
+}
+
+function renderFeedback(allMatches) {
+  if (have.size === 0) {
+    pantryFeedback.className = "";
+    pantryFeedback.textContent =
+      "مواد اصلی موجود را انتخاب کنید تا غذاهای آماده پخت اینجا مشخص شوند (نمک، ادویه، روغن و پیاز پیش‌فرض است).";
+    applyPantry.textContent = "بستن";
+    return;
+  }
+  const readyMeals = allMatches.filter((r) => r.ready);
+  const almostMeals = allMatches.filter((r) => r.missing.length === 1);
+  pantryFeedback.replaceChildren();
+
+  if (readyMeals.length > 0) {
+    pantryFeedback.className = "has-ready";
+    const head = document.createElement("div");
+    head.className = "fb-head";
+    head.textContent = "✓ " + fa(readyMeals.length) + " غذای آماده پخت";
+    const pills = document.createElement("div");
+    pills.className = "fb-meals";
+    for (const item of readyMeals) {
+      const pill = document.createElement("span");
+      pill.className = "fb-pill";
+      pill.textContent = meals[item.index][0];
+      pills.append(pill);
+    }
+    pantryFeedback.append(head, pills);
+    if (almostMeals.length > 0) {
+      const sub = document.createElement("div");
+      sub.className = "fb-sub";
+      sub.textContent =
+        "با ۱ ماده دیگر: " +
+        almostMeals
+          .slice(0, 3)
+          .map(
+            (r) => meals[r.index][0] + " (" + ingredients[r.missing[0]][0] + ")",
+          )
+          .join("، ");
+      pantryFeedback.append(sub);
+    }
+    applyPantry.textContent =
+      "مشاهده غذاها (" + fa(readyMeals.length) + " آماده پخت)";
+  } else {
+    pantryFeedback.className = "";
+    const head = document.createElement("div");
+    head.className = "fb-head";
+    head.textContent = "هنوز غذای کاملی آماده نیست";
+    pantryFeedback.append(head);
+    if (allMatches.length > 0) {
+      const sub = document.createElement("div");
+      sub.className = "fb-sub";
+      sub.textContent =
+        "نزدیک‌ترین: " +
+        allMatches
+          .slice(0, 3)
+          .map(
+            (r) =>
+              meals[r.index][0] +
+              " (کمبود: " +
+              r.missing.map((id) => ingredients[id][0]).join(" و ") +
+              ")",
+          )
+          .join("، ");
+      pantryFeedback.append(sub);
+    }
+    applyPantry.textContent =
+      allMatches.length > 0
+        ? "مشاهده " + fa(allMatches.length) + " غذای نزدیک"
+        : "بستن";
+  }
 }
 
 function renderMeals() {
@@ -1028,6 +1223,7 @@ function renderMeals() {
   readyOnlyBtn.setAttribute("aria-pressed", String(readyOnly));
 
   if (!active) {
+    renderFeedback([]);
     emptyMsg.hidden = true;
     for (let i = 0; i < mealRows.length; i++) {
       const { row, badge, missing } = mealRows[i];
@@ -1041,6 +1237,7 @@ function renderMeals() {
   }
 
   const allMatches = filterMeals(have, false);
+  renderFeedback(allMatches);
   const readyCount = allMatches.filter((r) => r.ready).length;
   const partialCount = allMatches.length - readyCount;
   const visible = readyOnly ? allMatches.filter((r) => r.ready) : allMatches;
@@ -1085,10 +1282,15 @@ function renderMeals() {
 }
 
 pantryToggle.addEventListener("click", () => {
-  const open = pantryToggle.getAttribute("aria-expanded") === "true";
-  pantryToggle.setAttribute("aria-expanded", String(!open));
-  pantryPanel.hidden = open;
+  pantryDialog.showModal();
+  const body = pantryDialog.querySelector(".pantry-body");
+  if (body) body.scrollTop = 0;
 });
+document.querySelector("#pantry-close").onclick = () => pantryDialog.close();
+applyPantry.onclick = () => pantryDialog.close();
+pantryDialog.onclick = (e) => {
+  if (e.target === pantryDialog) pantryDialog.close();
+};
 clearHave.addEventListener("click", resetFilter);
 clearBar.addEventListener("click", resetFilter);
 readyOnlyBtn.addEventListener("click", () => {

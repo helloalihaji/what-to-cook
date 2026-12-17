@@ -1,9 +1,11 @@
 const list = document.querySelector("#meals");
 const footer = document.querySelector("footer");
-const dialog = document.querySelector("dialog");
+const dialog = document.querySelector("#groceries-dialog");
+const pantryDialog = document.querySelector("#pantry-dialog");
 const output = document.querySelector("#groceries");
 const pantryToggle = document.querySelector("#pantry-toggle");
-const pantryPanel = document.querySelector("#pantry-panel");
+const pantryFeedback = document.querySelector("#pantry-feedback");
+const applyPantry = document.querySelector("#apply-pantry");
 const chipsRoot = document.querySelector("#chips");
 const haveCount = document.querySelector("#have-count");
 const clearHave = document.querySelector("#clear-have");
@@ -107,9 +109,82 @@ for (const [groupTitle, ids] of mainIngredientGroups) {
 function resetFilter() {
   have.clear();
   readyOnly = false;
-  for (const btn of chipButtons.values()) btn.setAttribute("aria-pressed", "false");
+  for (const btn of chipButtons.values()) {
+    btn.setAttribute("aria-pressed", "false");
+  }
   saveHave();
   renderMeals();
+}
+
+function renderFeedback(allMatches) {
+  if (have.size === 0) {
+    pantryFeedback.className = "";
+    pantryFeedback.textContent =
+      "مواد اصلی موجود را انتخاب کنید تا غذاهای آماده پخت اینجا مشخص شوند (نمک، ادویه، روغن و پیاز پیش‌فرض است).";
+    applyPantry.textContent = "بستن";
+    return;
+  }
+  const readyMeals = allMatches.filter((r) => r.ready);
+  const almostMeals = allMatches.filter((r) => r.missing.length === 1);
+  pantryFeedback.replaceChildren();
+
+  if (readyMeals.length > 0) {
+    pantryFeedback.className = "has-ready";
+    const head = document.createElement("div");
+    head.className = "fb-head";
+    head.textContent = "✓ " + fa(readyMeals.length) + " غذای آماده پخت";
+    const pills = document.createElement("div");
+    pills.className = "fb-meals";
+    for (const item of readyMeals) {
+      const pill = document.createElement("span");
+      pill.className = "fb-pill";
+      pill.textContent = meals[item.index][0];
+      pills.append(pill);
+    }
+    pantryFeedback.append(head, pills);
+    if (almostMeals.length > 0) {
+      const sub = document.createElement("div");
+      sub.className = "fb-sub";
+      sub.textContent =
+        "با ۱ ماده دیگر: " +
+        almostMeals
+          .slice(0, 3)
+          .map(
+            (r) => meals[r.index][0] + " (" + ingredients[r.missing[0]][0] + ")",
+          )
+          .join("، ");
+      pantryFeedback.append(sub);
+    }
+    applyPantry.textContent =
+      "مشاهده غذاها (" + fa(readyMeals.length) + " آماده پخت)";
+  } else {
+    pantryFeedback.className = "";
+    const head = document.createElement("div");
+    head.className = "fb-head";
+    head.textContent = "هنوز غذای کاملی آماده نیست";
+    pantryFeedback.append(head);
+    if (allMatches.length > 0) {
+      const sub = document.createElement("div");
+      sub.className = "fb-sub";
+      sub.textContent =
+        "نزدیک‌ترین: " +
+        allMatches
+          .slice(0, 3)
+          .map(
+            (r) =>
+              meals[r.index][0] +
+              " (کمبود: " +
+              r.missing.map((id) => ingredients[id][0]).join(" و ") +
+              ")",
+          )
+          .join("، ");
+      pantryFeedback.append(sub);
+    }
+    applyPantry.textContent =
+      allMatches.length > 0
+        ? "مشاهده " + fa(allMatches.length) + " غذای نزدیک"
+        : "بستن";
+  }
 }
 
 function renderMeals() {
@@ -121,6 +196,7 @@ function renderMeals() {
   readyOnlyBtn.setAttribute("aria-pressed", String(readyOnly));
 
   if (!active) {
+    renderFeedback([]);
     emptyMsg.hidden = true;
     for (let i = 0; i < mealRows.length; i++) {
       const { row, badge, missing } = mealRows[i];
@@ -134,6 +210,7 @@ function renderMeals() {
   }
 
   const allMatches = filterMeals(have, false);
+  renderFeedback(allMatches);
   const readyCount = allMatches.filter((r) => r.ready).length;
   const partialCount = allMatches.length - readyCount;
   const visible = readyOnly ? allMatches.filter((r) => r.ready) : allMatches;
@@ -178,10 +255,15 @@ function renderMeals() {
 }
 
 pantryToggle.addEventListener("click", () => {
-  const open = pantryToggle.getAttribute("aria-expanded") === "true";
-  pantryToggle.setAttribute("aria-expanded", String(!open));
-  pantryPanel.hidden = open;
+  pantryDialog.showModal();
+  const body = pantryDialog.querySelector(".pantry-body");
+  if (body) body.scrollTop = 0;
 });
+document.querySelector("#pantry-close").onclick = () => pantryDialog.close();
+applyPantry.onclick = () => pantryDialog.close();
+pantryDialog.onclick = (e) => {
+  if (e.target === pantryDialog) pantryDialog.close();
+};
 clearHave.addEventListener("click", resetFilter);
 clearBar.addEventListener("click", resetFilter);
 readyOnlyBtn.addEventListener("click", () => {
