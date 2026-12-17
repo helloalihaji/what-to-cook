@@ -359,6 +359,81 @@ const meals = [
   ],
 ];
 
+const mainIngredientGroups = [
+  [
+    "پروتئین",
+    ["beef", "mince", "leg", "breast", "fish", "shank", "lamb", "egg"],
+  ],
+  [
+    "حبوبات و غلات",
+    [
+      "rice",
+      "lentil",
+      "split",
+      "kidney",
+      "pinto",
+      "chick",
+      "white",
+      "spag",
+      "penne",
+      "oats",
+    ],
+  ],
+  [
+    "سبزیجات",
+    [
+      "potato",
+      "tomato",
+      "herbs",
+      "eggplant",
+      "zucchini",
+      "mush",
+      "pumpkin",
+      "leek",
+      "carrot",
+    ],
+  ],
+  [
+    "لبنیات و بقیه",
+    ["milk", "yogurt", "cream", "cheese", "walnut", "pom", "bar"],
+  ],
+];
+const mainIngredientIds = new Set(
+  mainIngredientGroups.flatMap(([, ids]) => ids),
+);
+
+function mealMainIds(index) {
+  return Object.keys(meals[index][1]).filter((id) => mainIngredientIds.has(id));
+}
+function filterMeals(have, readyOnly = false) {
+  const pantry = new Set(have);
+  if (pantry.size === 0) {
+    return meals.map((_, index) => ({
+      index,
+      matched: [],
+      missing: [],
+      ready: false,
+    }));
+  }
+  const results = [];
+  for (let index = 0; index < meals.length; index++) {
+    const main = mealMainIds(index);
+    const matched = main.filter((id) => pantry.has(id));
+    if (matched.length === 0) continue;
+    const missing = main.filter((id) => !pantry.has(id));
+    const ready = missing.length === 0;
+    if (readyOnly && !ready) continue;
+    results.push({ index, matched, missing, ready });
+  }
+  results.sort(
+    (a, b) =>
+      Number(b.ready) - Number(a.ready) ||
+      a.missing.length - b.missing.length ||
+      b.matched.length - a.matched.length ||
+      a.index - b.index,
+  );
+  return results;
+}
 function groceries(indices) {
   const totals = new Map();
   for (const index of new Set(indices)) {
@@ -370,6 +445,7 @@ function groceries(indices) {
   return Object.entries(ingredients)
     .filter(([id]) => totals.has(id))
     .map(([id, [name, unit]]) => ({
+      id,
       name,
       quantity: totals.get(id) / 1000,
       unit,
@@ -384,4 +460,12 @@ function amount({ quantity, unit }) {
     quantity.toLocaleString("fa-IR", { maximumFractionDigits: 4 }) + " " + unit
   );
 }
-export { ingredients, meals, groceries, amount };
+export {
+  ingredients,
+  meals,
+  mainIngredientGroups,
+  mealMainIds,
+  filterMeals,
+  groceries,
+  amount,
+};

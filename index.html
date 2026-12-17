@@ -27,6 +27,9 @@ p,
 ul {
   margin: 0;
 }
+[hidden] {
+  display: none !important;
+}
 main {
   max-width: 570px;
   margin: auto;
@@ -67,14 +70,193 @@ p {
 #meals {
   border-top: 1px solid var(--line);
 }
+#pantry {
+  margin-bottom: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+#pantry-toggle {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  background: transparent;
+  color: #2f3b24;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 650;
+}
+#pantry-toggle svg {
+  width: 19px;
+  height: 19px;
+  color: var(--green);
+}
+.pantry-label,
+.pantry-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chev {
+  transition: transform 0.18s ease;
+}
+#pantry-toggle[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
+#have-count {
+  background: #e9f1df;
+  color: #36501d;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+#pantry-panel {
+  border-top: 1px solid var(--line);
+  padding: 12px 14px 14px;
+}
+.pantry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: #676d60;
+  line-height: 1.6;
+}
+#clear-have,
+#clear-bar {
+  background: transparent;
+  color: #8a4b2c;
+  font-size: 12.5px;
+  font-weight: 650;
+  padding: 4px 6px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.chip-group + .chip-group {
+  margin-top: 11px;
+}
+.chip-group-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7c8373;
+  margin-bottom: 6px;
+}
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.chip {
+  background: #fafaf6;
+  color: #2c3525;
+  border: 1px solid #dcdfd4;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.chip[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  font-weight: 650;
+}
+#filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 2px 2px;
+}
+#filter-summary {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #465439;
+}
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#ready-only {
+  background: #fff;
+  color: #435238;
+  border: 1px solid #cfd4c4;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#ready-only[aria-pressed="true"] {
+  background: #374727;
+  border-color: #374727;
+  color: #fff;
+}
 label {
   min-height: 51px;
   gap: 14px;
-  padding: 5px 4px;
+  padding: 8px 4px;
   font-size: 17px;
   font-weight: 500;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
+}
+.meal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.meal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.meal-badge {
+  flex: none;
+  background: #e9f1df;
+  color: #36501d;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.meal-missing {
+  font-size: 12.5px;
+  font-weight: 450;
+  color: #7c8373;
+  line-height: 1.5;
+}
+#empty {
+  padding: 28px 8px;
+  text-align: center;
+  font-size: 14.5px;
+  color: #676d60;
+  line-height: 1.7;
+}
+li .item-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+li .in-home {
+  font-size: 11.5px;
+  font-weight: 650;
+  background: #edf2e5;
+  color: #46602a;
+  padding: 1px 7px;
+  border-radius: 999px;
 }
 input {
   appearance: none;
@@ -196,7 +378,7 @@ li {
   min-height: 48px;
   font-size: 16px;
 }
-li span {
+li > span:last-child {
   color: var(--green);
   font-weight: 600;
   white-space: nowrap;
@@ -219,7 +401,34 @@ li:last-child {
   <main>
     <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#516637"><path d="M8 31h48v12q0 14-14 14H22Q8 57 8 43z"/><rect x="1" y="33" width="62" height="6" rx="3"/><path d="M6 27q0-4 6-5l37-8q6-1 7 4z"/><rect transform="rotate(-12 29 15)" x="21" y="11" width="14" height="6" rx="3"/></g><path d="M29 10Q33 0 46 2q-7 11-17 8" fill="#dc863e"/><path d="M28 10Q18 11 16 3q10 0 12 7" fill="#879954"/></svg><h1>چی بپزیم؟</h1></div>
     <p>هر غذا برای ۲ نفر</p></header>
+    <section id="pantry" aria-label="فیلتر بر اساس مواد موجود">
+      <button id="pantry-toggle" type="button" aria-expanded="false" aria-controls="pantry-panel">
+        <span class="pantry-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
+          با مواد توی خونه چی بپزم؟
+        </span>
+        <span class="pantry-end">
+          <span id="have-count" hidden></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div id="pantry-panel" hidden>
+        <div class="pantry-head">
+          <span>مواد اصلی موجود را انتخاب کنید (نمک، ادویه، روغن و پیاز فرض شده دارید)</span>
+          <button id="clear-have" type="button" hidden>پاک کردن</button>
+        </div>
+        <div id="chips"></div>
+      </div>
+    </section>
+    <div id="filter-bar" hidden>
+      <span id="filter-summary" aria-live="polite"></span>
+      <div class="filter-actions">
+        <button id="ready-only" type="button" aria-pressed="false">فقط آماده‌ها</button>
+        <button id="clear-bar" type="button">حذف فیلتر</button>
+      </div>
+    </div>
     <div id="meals"></div>
+    <p id="empty" hidden>با مواد انتخاب‌شده هنوز غذای کاملی آماده نیست. مواد بیشتری بزنید یا «فقط آماده‌ها» را بردارید.</p>
     <footer hidden>
       <button id="show" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2.3 10a2 2 0 0 1-2 1.5H7.3a2 2 0 0 1-2-1.5L3 9ZM2 9h20M6 9l4-6m8 6-4-6M10 13v4m4-4v4"/></svg>
@@ -595,6 +804,81 @@ const meals = [
   ],
 ];
 
+const mainIngredientGroups = [
+  [
+    "پروتئین",
+    ["beef", "mince", "leg", "breast", "fish", "shank", "lamb", "egg"],
+  ],
+  [
+    "حبوبات و غلات",
+    [
+      "rice",
+      "lentil",
+      "split",
+      "kidney",
+      "pinto",
+      "chick",
+      "white",
+      "spag",
+      "penne",
+      "oats",
+    ],
+  ],
+  [
+    "سبزیجات",
+    [
+      "potato",
+      "tomato",
+      "herbs",
+      "eggplant",
+      "zucchini",
+      "mush",
+      "pumpkin",
+      "leek",
+      "carrot",
+    ],
+  ],
+  [
+    "لبنیات و بقیه",
+    ["milk", "yogurt", "cream", "cheese", "walnut", "pom", "bar"],
+  ],
+];
+const mainIngredientIds = new Set(
+  mainIngredientGroups.flatMap(([, ids]) => ids),
+);
+
+function mealMainIds(index) {
+  return Object.keys(meals[index][1]).filter((id) => mainIngredientIds.has(id));
+}
+function filterMeals(have, readyOnly = false) {
+  const pantry = new Set(have);
+  if (pantry.size === 0) {
+    return meals.map((_, index) => ({
+      index,
+      matched: [],
+      missing: [],
+      ready: false,
+    }));
+  }
+  const results = [];
+  for (let index = 0; index < meals.length; index++) {
+    const main = mealMainIds(index);
+    const matched = main.filter((id) => pantry.has(id));
+    if (matched.length === 0) continue;
+    const missing = main.filter((id) => !pantry.has(id));
+    const ready = missing.length === 0;
+    if (readyOnly && !ready) continue;
+    results.push({ index, matched, missing, ready });
+  }
+  results.sort(
+    (a, b) =>
+      Number(b.ready) - Number(a.ready) ||
+      a.missing.length - b.missing.length ||
+      b.matched.length - a.matched.length ||
+      a.index - b.index,
+  );
+  return results;
+}
 function groceries(indices) {
   const totals = new Map();
   for (const index of new Set(indices)) {
@@ -606,6 +890,7 @@ function groceries(indices) {
   return Object.entries(ingredients)
     .filter(([id]) => totals.has(id))
     .map(([id, [name, unit]]) => ({
+      id,
       name,
       quantity: totals.get(id) / 1000,
       unit,
@@ -624,22 +909,49 @@ const list = document.querySelector("#meals");
 const footer = document.querySelector("footer");
 const dialog = document.querySelector("dialog");
 const output = document.querySelector("#groceries");
+const pantryToggle = document.querySelector("#pantry-toggle");
+const pantryPanel = document.querySelector("#pantry-panel");
+const chipsRoot = document.querySelector("#chips");
+const haveCount = document.querySelector("#have-count");
+const clearHave = document.querySelector("#clear-have");
+const filterBar = document.querySelector("#filter-bar");
+const filterSummary = document.querySelector("#filter-summary");
+const readyOnlyBtn = document.querySelector("#ready-only");
+const clearBar = document.querySelector("#clear-bar");
+const emptyMsg = document.querySelector("#empty");
+
 const selected = new Set();
+const have = new Set();
+let readyOnly = false;
+
 const storageKey = "lunch.simple.v1";
+const haveKey = "lunch.have.v1";
+const fa = (n) => n.toLocaleString("fa-IR");
+
 try {
   for (const index of JSON.parse(localStorage.getItem(storageKey) || "[]")) {
     if (Number.isInteger(index) && meals[index]) selected.add(index);
   }
+  for (const id of JSON.parse(localStorage.getItem(haveKey) || "[]")) {
+    if (typeof id === "string" && mainIngredientIds.has(id)) have.add(id);
+  }
 } catch {} // Private browsing and standalone files can restrict storage.
-function update() {
+
+function saveSelected() {
   footer.hidden = selected.size === 0;
-  document.querySelector("#count").textContent =
-    selected.size.toLocaleString("fa-IR") + " غذا";
+  document.querySelector("#count").textContent = fa(selected.size) + " غذا";
   try {
     localStorage.setItem(storageKey, JSON.stringify([...selected]));
   } catch {}
 }
-meals.forEach(([name], index) => {
+
+function saveHave() {
+  try {
+    localStorage.setItem(haveKey, JSON.stringify([...have]));
+  } catch {}
+}
+
+const mealRows = meals.map(([name], index) => {
   const row = document.createElement("label");
   const box = document.createElement("input");
   box.type = "checkbox";
@@ -647,19 +959,162 @@ meals.forEach(([name], index) => {
   box.addEventListener("change", () => {
     if (box.checked) selected.add(index);
     else selected.delete(index);
-    update();
+    saveSelected();
   });
-  row.append(box, name);
+  const body = document.createElement("span");
+  body.className = "meal-body";
+  const top = document.createElement("span");
+  top.className = "meal-top";
+  const title = document.createElement("span");
+  title.textContent = name;
+  const badge = document.createElement("span");
+  badge.className = "meal-badge";
+  badge.textContent = "آماده پخت";
+  badge.hidden = true;
+  top.append(title, badge);
+  const missing = document.createElement("span");
+  missing.className = "meal-missing";
+  missing.hidden = true;
+  body.append(top, missing);
+  row.append(box, body);
   list.append(row);
+  return { row, badge, missing };
 });
-update();
+
+const chipButtons = new Map();
+for (const [groupTitle, ids] of mainIngredientGroups) {
+  const group = document.createElement("div");
+  group.className = "chip-group";
+  const heading = document.createElement("div");
+  heading.className = "chip-group-title";
+  heading.textContent = groupTitle;
+  const wrap = document.createElement("div");
+  wrap.className = "chip-list";
+  for (const id of ids) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip";
+    btn.textContent = ingredients[id][0];
+    btn.setAttribute("aria-pressed", String(have.has(id)));
+    btn.addEventListener("click", () => {
+      if (have.has(id)) have.delete(id);
+      else have.add(id);
+      btn.setAttribute("aria-pressed", String(have.has(id)));
+      if (have.size === 0) readyOnly = false;
+      saveHave();
+      renderMeals();
+    });
+    chipButtons.set(id, btn);
+    wrap.append(btn);
+  }
+  group.append(heading, wrap);
+  chipsRoot.append(group);
+}
+
+function resetFilter() {
+  have.clear();
+  readyOnly = false;
+  for (const btn of chipButtons.values()) btn.setAttribute("aria-pressed", "false");
+  saveHave();
+  renderMeals();
+}
+
+function renderMeals() {
+  const active = have.size > 0;
+  haveCount.hidden = !active;
+  haveCount.textContent = fa(have.size) + " ماده";
+  clearHave.hidden = !active;
+  filterBar.hidden = !active;
+  readyOnlyBtn.setAttribute("aria-pressed", String(readyOnly));
+
+  if (!active) {
+    emptyMsg.hidden = true;
+    for (let i = 0; i < mealRows.length; i++) {
+      const { row, badge, missing } = mealRows[i];
+      row.hidden = false;
+      badge.hidden = true;
+      missing.hidden = true;
+      missing.textContent = "";
+      list.append(row);
+    }
+    return;
+  }
+
+  const allMatches = filterMeals(have, false);
+  const readyCount = allMatches.filter((r) => r.ready).length;
+  const partialCount = allMatches.length - readyCount;
+  const visible = readyOnly ? allMatches.filter((r) => r.ready) : allMatches;
+  const visibleSet = new Set(visible.map((r) => r.index));
+
+  if (readyCount > 0 && partialCount > 0) {
+    filterSummary.textContent =
+      fa(readyCount) + " آماده پخت • " + fa(partialCount) + " نزدیک";
+  } else if (readyCount > 0) {
+    filterSummary.textContent = fa(readyCount) + " غذای آماده پخت";
+  } else if (partialCount > 0) {
+    filterSummary.textContent = fa(partialCount) + " غذای نزدیک";
+  } else {
+    filterSummary.textContent = "غذایی پیدا نشد";
+  }
+  readyOnlyBtn.hidden = partialCount === 0 && !readyOnly;
+
+  for (const item of visible) {
+    const { row, badge, missing } = mealRows[item.index];
+    row.hidden = false;
+    badge.hidden = !item.ready;
+    if (item.ready) {
+      missing.hidden = true;
+      missing.textContent = "";
+    } else {
+      missing.hidden = false;
+      missing.textContent =
+        "کمبود: " + item.missing.map((id) => ingredients[id][0]).join("، ");
+    }
+    list.append(row);
+  }
+  for (let i = 0; i < mealRows.length; i++) {
+    if (!visibleSet.has(i)) {
+      const { row, badge, missing } = mealRows[i];
+      row.hidden = true;
+      badge.hidden = true;
+      missing.hidden = true;
+      list.append(row);
+    }
+  }
+  emptyMsg.hidden = visible.length > 0;
+}
+
+pantryToggle.addEventListener("click", () => {
+  const open = pantryToggle.getAttribute("aria-expanded") === "true";
+  pantryToggle.setAttribute("aria-expanded", String(!open));
+  pantryPanel.hidden = open;
+});
+clearHave.addEventListener("click", resetFilter);
+clearBar.addEventListener("click", resetFilter);
+readyOnlyBtn.addEventListener("click", () => {
+  readyOnly = !readyOnly;
+  renderMeals();
+});
+
+saveSelected();
+renderMeals();
+
 document.querySelector("#show").onclick = () => {
   output.replaceChildren(
     ...groceries(selected).map((item) => {
       const row = document.createElement("li");
+      const nameWrap = document.createElement("span");
+      nameWrap.className = "item-name";
+      nameWrap.append(item.name);
+      if (have.has(item.id)) {
+        const tag = document.createElement("span");
+        tag.className = "in-home";
+        tag.textContent = "دارید";
+        nameWrap.append(tag);
+      }
       const value = document.createElement("span");
       value.textContent = amount(item);
-      row.append(item.name, value);
+      row.append(nameWrap, value);
       return row;
     }),
   );

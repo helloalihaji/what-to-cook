@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ingredients, meals, groceries, amount } from "../src/meals.mjs";
+import {
+  ingredients,
+  meals,
+  mainIngredientGroups,
+  mealMainIds,
+  filterMeals,
+  groceries,
+  amount,
+} from "../src/meals.mjs";
 test("21 approved recipes and valid two-person amounts", () => {
   assert.equal(new Set(meals.map(([name]) => name)).size, 21);
   for (const [, items] of meals)
@@ -36,4 +44,27 @@ test("measurements, large shopping list and sides", () => {
     350,
   );
   assert.equal(groceries(meals.keys()).length, Object.keys(ingredients).length);
+});
+test("main ingredients cover every meal and exist in ingredients", () => {
+  const flat = mainIngredientGroups.flatMap(([, ids]) => ids);
+  assert.equal(new Set(flat).size, flat.length);
+  for (const id of flat) assert.ok(ingredients[id]);
+  for (let i = 0; i < meals.length; i++) {
+    assert.ok(mealMainIds(i).length >= 2);
+  }
+});
+test("filterMeals ranks ready meals first, then fewest missing", () => {
+  assert.equal(filterMeals([]).length, 21);
+  const res = filterMeals(["lentil", "potato"]);
+  assert.equal(meals[res[0].index][0], "عدسی");
+  assert.equal(res[0].ready, true);
+  assert.deepEqual(res[0].missing, []);
+  const adasPolo = res.find((r) => meals[r.index][0] === "عدس‌پلو");
+  assert.equal(adasPolo.ready, false);
+  assert.deepEqual(adasPolo.missing, ["rice"]);
+  const readyOnly = filterMeals(["lentil", "potato"], true);
+  assert.deepEqual(
+    readyOnly.map((r) => meals[r.index][0]),
+    ["عدسی"],
+  );
 });
