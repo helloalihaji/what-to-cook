@@ -1,9 +1,15 @@
 import { chromium } from "playwright-core";
-import { readFileSync, mkdirSync } from "node:fs";
+import { readFileSync, mkdirSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 mkdirSync("artifacts", { recursive: true });
+const CHROME_CANDIDATES = [
+  "/usr/bin/chromium",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+];
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_BIN || "/usr/bin/chromium",
+  executablePath:
+    process.env.CHROME_BIN || CHROME_CANDIDATES.find((p) => existsSync(p)) || CHROME_CANDIDATES[0],
 });
 try {
   for (const width of [390, 320, 1280]) {

@@ -2,6 +2,13 @@
   "name": "what-to-cook",
   "private": true,
   "version": "2.0.0",
+  "description": "A Persian meal planner and grocery-list builder, shipped as a single self-contained HTML file.",
+  "license": "MIT",
+  "author": "Alireza Haji",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helloalihaji/what-to-cook.git"
+  },
   "type": "module",
   "scripts": {
     "test": "node --test test/groceries.mjs",

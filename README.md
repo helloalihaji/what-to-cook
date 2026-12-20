@@ -102,7 +102,7 @@ npm run test:ui
 
 `test/mobile.mjs` opens the built `index.html` offline in Chromium at three widths, selects meals, reloads to check persistence, verifies grocery totals and checks that the page makes no network requests and has no horizontal overflow. It saves screenshots to `artifacts/` (git-ignored).
 
-The default Chromium path is `/usr/bin/chromium`. Set `CHROME_BIN` to use another browser, for example on macOS:
+The test uses `CHROME_BIN` if it is set; otherwise it tries `/usr/bin/chromium`, then Google Chrome and Chromium in `/Applications` on macOS. To point it at another browser:
 
 ```bash
 CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:ui
