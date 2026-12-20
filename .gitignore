@@ -3,4 +3,5 @@ dist/
 *.sqlite*
 .env*
 .wrangler/
+wrangler.jsonc
 artifacts/
